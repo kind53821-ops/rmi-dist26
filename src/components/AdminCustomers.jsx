@@ -25,7 +25,7 @@ export default function AdminCustomers() {
 
   const customers = useMemo(() => {
     const search = query.trim().toLowerCase();
-    return profiles.map((profile) => {
+    return profiles.filter((profile) => profile.role !== "admin").map((profile) => {
       const history = orders.filter((order) => order.customer_id === profile.id);
       return {
         ...profile,
