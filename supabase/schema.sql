@@ -118,6 +118,10 @@ alter table public.order_items enable row level security;
 alter table public.ad_placements enable row level security;
 
 -- Profils : chaque client lit et modifie uniquement son propre profil.
+drop policy if exists "profiles_admin_read_all" on public.profiles;
+create policy "profiles_admin_read_all" on public.profiles
+  for select to authenticated
+  using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 drop policy if exists "profile_select_own" on public.profiles;
 create policy "profile_select_own" on public.profiles
   for select to authenticated using ((select auth.uid()) = id);
@@ -200,5 +204,15 @@ create policy "ads_admin_all" on public.ad_placements
   for all to authenticated
   using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
   with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+-- Droits SQL : les GRANT complètent les politiques RLS (qui filtrent les lignes).
+grant select on public.categories, public.products, public.ad_placements to anon, authenticated;
+grant insert, update on public.categories to authenticated; -- aucun droit DELETE
+grant insert, update, delete on public.products to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.favorites to authenticated;
+grant select, insert, update, delete on public.orders to authenticated;
+grant select, insert, update, delete on public.order_items to authenticated;
+grant insert, update, delete on public.ad_placements to authenticated;
 
 commit;
