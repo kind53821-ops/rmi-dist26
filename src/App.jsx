@@ -43,7 +43,7 @@ export default function App(){
    return ()=>{active=false};
  },[]);
 
- const products=liveProducts ?? fallbackProducts;
+ const products=isSupabaseConfigured ? (liveProducts ?? []) : fallbackProducts;
  const categories=liveCategories.length ? liveCategories.map(c=>c.name) : fallbackCategories;
  const shown=useMemo(()=>products.filter(p=>(category==='Tous'||p.category===category)&&((p.name+' '+p.category).toLowerCase().includes(query.toLowerCase()))),[products,category,query]);
  const add=(p)=>{
