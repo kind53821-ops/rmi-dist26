@@ -52,13 +52,18 @@ Deno.serve(async (req) => {
   const authHeader = req.headers.get("Authorization");
   if (authHeader?.startsWith("Bearer ")) {
     const token = authHeader.slice(7);
-    const userClient = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: "Bearer " + token } },
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { data, error } = await userClient.auth.getUser(token);
-    if (error || !data.user) return json({ error: "Session utilisateur invalide." }, 401);
-    customerId = data.user.id;
+    const publicApiKey = req.headers.get("apikey");
+    // A public API key is expected for guest checkout; any other bearer token
+    // must resolve to a real Supabase user.
+    if (token !== anonKey && token !== publicApiKey) {
+      const userClient = createClient(supabaseUrl, anonKey, {
+        global: { headers: { Authorization: "Bearer " + token } },
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const { data, error } = await userClient.auth.getUser(token);
+      if (error || !data.user) return json({ error: "Session utilisateur invalide." }, 401);
+      customerId = data.user.id;
+    }
   }
 
   const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
