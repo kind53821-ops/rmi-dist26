@@ -6,6 +6,39 @@
     <meta name="theme-color" content="#fff7fa" />
     <meta name="description" content="Rmi-Dist — Beauté, soins et parapharmacie à Casablanca." />
     <title>Rmi-Dist | Beauté • Santé • Bien-être</title>
+    <script>
+      (() => {
+        function showStartupError(message) {
+          if (document.getElementById('rmi-startup-error')) return;
+          const panel = document.createElement('section');
+          panel.id = 'rmi-startup-error';
+          panel.style.cssText = 'position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#fffdfd;color:#44343a;padding:8vh max(22px,calc((100vw - 760px)/2));font:14px/1.6 Arial,sans-serif';
+          const title = document.createElement('h1');
+          title.textContent = 'Rmi-Dist ne parvient pas à démarrer';
+          title.style.color = '#8e365b';
+          const explanation = document.createElement('p');
+          explanation.textContent = 'Une erreur JavaScript a empêché le chargement de l’application. Voici le détail à transmettre pour corriger le problème :';
+          const detail = document.createElement('pre');
+          detail.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;background:#f7eef1;padding:16px;border-radius:8px;font-size:12px';
+          detail.textContent = String(message || 'Erreur de démarrage non détaillée');
+          const button = document.createElement('button');
+          button.textContent = 'Recharger la page';
+          button.style.cssText = 'padding:11px 18px;background:#8e365b;color:white;border:0;border-radius:6px;cursor:pointer';
+          button.onclick = () => window.location.reload();
+          panel.append(title, explanation, detail, button);
+          document.body.appendChild(panel);
+        }
+        window.addEventListener('error', event => {
+          const isScriptLoadError = event.target && event.target.tagName === 'SCRIPT';
+          if (isScriptLoadError) showStartupError('Impossible de charger le fichier JavaScript : ' + (event.target.src || 'source inconnue'));
+          else if (event.message) showStartupError(event.message + (event.filename ? '\\n' + event.filename + ':' + event.lineno + ':' + event.colno : ''));
+        }, true);
+        window.addEventListener('unhandledrejection', event => {
+          const reason = event.reason;
+          showStartupError(reason && (reason.stack || reason.message) ? (reason.stack || reason.message) : String(reason));
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
