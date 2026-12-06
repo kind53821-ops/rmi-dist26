@@ -1,31 +1,42 @@
-# Supabase — Rmi-Dist
+# Supabase — RMI-DIST26
 
-## État
-Le fichier `schema.sql` est une proposition de schéma initial versionnée dans GitHub. Il n'a pas été exécuté sur le projet Supabase distant.
+Projet distant : \`rmi-dist26\` — \`dovnkrfgkslphfwrnkzi\`.
 
-Projet visé : `dovnkrfgkslphfwrnkzi`.
+## Migrations appliquées
 
-## Contenu prévu
-- Profils clients liés à Supabase Auth.
-- Catégories hiérarchiques via `parent_id`.
-- Produits sans gestion de stock.
-- Prix produit nullable (facultatif).
-- Favoris clients.
-- Commandes et lignes de commande.
-- Emplacements publicitaires.
-- RLS activée sur toutes les tables du schéma public créées ici.
+- \`20261206072802_auth_profiles_and_role_guard\` — fondation profils et rôle.
+- \`20261206080008_rmi_dist26_catalogue_orders_storage\` — tables catalogue, commandes, favoris, publicités, profil enrichi et stockage images.
+- \`20261206080028_rmi_dist26_rls_policy_optimization\` — optimisation des politiques RLS.
 
-## Protections importantes
-- L'accès administrateur est vérifié via `app_metadata.role = 'admin'`. Ne jamais utiliser `user_metadata` pour autoriser un administrateur : l'utilisateur peut modifier ses propres métadonnées.
-- N'attribuer le rôle admin que côté serveur / Dashboard Supabase aux comptes de confiance.
-- La suppression des catégories est volontairement bloquée : aucune policy ni aucun droit SQL DELETE n'est accordé. Désactiver une catégorie à la place.
-- Le checkout public n'est pas encore ouvert. Les clients ne peuvent pas insérer directement des commandes depuis le navigateur. Le flux de commande devra être implémenté via une Edge Function ou une RPC validant les produits et les prix côté serveur.
-- Ne jamais exposer une clé `service_role` ou une clé secrète dans le navigateur, dans GitHub ou dans une variable `VITE_*`.
+Les migrations sont conservées dans \`supabase/migrations/\`.
 
-## Étapes avant toute exécution
-1. Vérifier dans Supabase que le projet cible est bien le nouveau projet Rmi-Dist.
-2. Faire une sauvegarde/export avant toute modification.
-3. Relire le SQL et confirmer explicitement son exécution.
-4. Après exécution, tester les accès anon/authenticated/admin et vérifier les alertes de sécurité Supabase.
+## Tables
 
-Ce dossier ne contient aucune clé, aucun mot de passe et aucun secret.
+- \`profiles\`
+- \`categories\`
+- \`products\`
+- \`favorites\`
+- \`orders\`
+- \`order_items\`
+- \`ad_placements\`
+
+La table \`profiles\` existante a été conservée ; la colonne \`phone\` a été ajoutée de manière additive.
+
+## Sécurité
+
+- RLS activée sur les tables exposées.
+- Les droits administrateur sont validés côté serveur par \`private.is_admin()\`, qui accepte \`app_metadata.role = 'admin'\` et conserve la compatibilité avec le rôle historique de profil.
+- Ne jamais autoriser un rôle depuis \`user_metadata\`.
+- Aucune clé \`service_role\` dans le navigateur ou GitHub.
+- Les catégories n'ont aucune policy ni aucun droit SQL DELETE.
+- Les commandes client sont lisibles par leur propriétaire ; les commandes invitées ne sont rattachées à aucun compte.
+- Le checkout passe par l'Edge Function \`create-order\`, qui recalcule les prix côté serveur.
+- Le bucket \`product-images\` autorise la lecture publique et réserve l'écriture à l'administrateur.
+
+## Edge Function
+
+\`create-order\` est active. Elle valide les données de livraison, vérifie les produits actifs, calcule les remises, puis enregistre la commande et ses lignes.
+
+Le paramètre \`verify_jwt\` est désactivé pour permettre le checkout invité ; la fonction valide elle-même tout jeton utilisateur fourni. Les appels invités utilisent uniquement la clé API publique.
+
+Voir [DEPLOYMENT-STATUS.md](DEPLOYMENT-STATUS.md) pour l'état détaillé.
