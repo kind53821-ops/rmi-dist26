@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Search, ShoppingBag, Heart, Menu, Sparkles, Truck, ShieldCheck, Headphones, Flower2, ChevronRight, Star, X } from 'lucide-react';
 import { isSupabaseConfigured } from './lib/supabase.js';
+import AdminPanel from './AdminPanel.jsx';
 
 const categories = ['Visage','Cheveux','Corps & hygiène','Parapharmacie','Bébé & maman','Bien-être'];
 const products = [
@@ -14,6 +15,7 @@ const money = n => new Intl.NumberFormat('fr-MA').format(n) + ' DH';
 function LotusMark(){return <div className="mark"><Flower2 size={30}/></div>}
 
 export default function App(){
+ if (window.location.pathname === '/admin') return <AdminPanel/>;
  const [query,setQuery]=useState('');
  const [category,setCategory]=useState('Tous');
  const [favorites,setFavorites]=useState([]);
